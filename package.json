@@ -14,6 +14,7 @@
     "prepare": "husky install",
     "lint-staged": "lint-staged",
     "prettier": "pnpm -r run prettier",
+    "release": "pnpm run test && pnpm run build && pnpm -r publish --access public --registry https://registry.npmjs.org",
     "ac": "git add . && cz",
     "cm": "cz"
   },
