@@ -1,18 +1,23 @@
-import { useComputed, useMemo, useReactive } from 'micro-reactive'
+import { computed, state } from 'micro-reactive';
 
-export const count = useReactive(0)
+export const count = state(0);
 
-export const double = useMemo(() => count() * 2)
+export const double = computed(() => count() * 2);
 
-export const message = useComputed(() => `double is ${double()}`)
+export const message = computed(() => `double is ${double()}`);
 
 export function increase() {
-  count(count() + 1)
+  count((c) => c + 1);
+}
+
+export function reset() {
+  count(0);
 }
 
 export default {
   count,
   double,
   message,
-  increase
-}
+  increase,
+  reset,
+};

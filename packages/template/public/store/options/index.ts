@@ -1,21 +1,24 @@
-import { defineStore } from 'micro-reactive'
+import { defineStore } from 'micro-reactive/store';
 
 export default defineStore({
   id: 'counter',
-  state: {
-    count: 0
-  },
+  state: () => ({
+    count: 0,
+  }),
   getters: {
-    double() {
-      return this.count() * 2
+    double(): number {
+      return this.count() * 2;
     },
-    message() {
-      return `double is ${this.double()}`
-    }
+    message(): string {
+      return `double is ${this.double()}`;
+    },
   },
   actions: {
     increase() {
-      this.count(this.count() + 1)
-    }
-  }
-})
+      this.count((c) => c + 1);
+    },
+    reset() {
+      this.$reset();
+    },
+  },
+});

@@ -36,6 +36,19 @@
   padding: 2em;
 }
 
+.counter-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.derived-badge {
+  margin: 1rem 0 0;
+  font-weight: 500;
+  color: #646cff;
+}
+
 .read-the-docs {
   color: #888;
 }

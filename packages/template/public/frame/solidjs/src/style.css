@@ -52,12 +52,26 @@ h1 {
 .logo:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
-.logo.vanilla:hover {
-  filter: drop-shadow(0 0 2em #3178c6aa);
+.logo.vanilla:hover,
+.logo.solid:hover {
+  filter: drop-shadow(0 0 2em #4f88c6aa);
 }
 
 .card {
   padding: 2em;
+}
+
+.counter-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.derived-badge {
+  margin: 1rem 0 0;
+  font-weight: 500;
+  color: #4f88c6;
 }
 
 .read-the-docs {

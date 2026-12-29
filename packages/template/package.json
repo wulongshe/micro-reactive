@@ -1,28 +1,46 @@
 {
   "name": "micro-reactive-template",
-  "version": "1.1.2",
-  "description": "",
-  "bin": {},
+  "version": "3.0.0",
+  "description": "Bundled project and store templates with integrity-verified updater for micro-reactive-cli V3",
+  "keywords": [
+    "template",
+    "scaffold",
+    "reactive",
+    "signals",
+    "micro-reactive"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wulongshe/micro-reactive.git",
+    "directory": "packages/template"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "main": "index.js",
   "files": [
     "dist",
     "index.js"
   ],
   "scripts": {
-    "prettier": "prettier -c --write \"index.js\" \"scripts/**/*\"",
+    "prepublishOnly": "pnpm run build",
+    "prettier": "prettier --write \"index.js\" \"scripts/**/*\"",
     "build": "rimraf dist && node ./scripts/build.js"
   },
   "author": "shewulong",
   "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "devDependencies": {
-    "compressing": "^1.9.1",
     "rimraf": "^5.0.1"
   },
   "dependencies": {
     "axios": "^1.4.0",
+    "compressing": "^1.9.1",
     "fs-extra": "^11.1.1",
     "inquirer": "^8.2.5",
-    "ora": "^5.4.1",
-    "prettier": "^3.0.3"
+    "ora": "^5.4.1"
   }
 }

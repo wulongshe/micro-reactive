@@ -1,70 +1,60 @@
-# MICRO REACTIVE
+# MICRO REACTIVE (V3)
 
 ## 💡 Description
 
-> Reactive core based on `Function` and `Proxy`, and cli
+> Zero-dependency fine-grained reactive core based on Callable Path-Lens `Proxy` + Push-Pull Signal Graph, with official React, Vue 3, and SolidJS adapters.
 
 ## 🚀 Features
 
-- 基于 `Function` 和 `Proxy` 实现的响应式。
-- 有着与 `solid` 相似的语法风格，不需要考虑变量是基础类型还是对象类型，没有 `vue3` 中诸如 `ref.value` 的痛点。
-- 对比 `vue3`，该库所实现的响应式对象可任意解构而不会失去响应式，且可对根对象进行修改的同时不丢失响应。
-- 对比 `solid`，读写操作更为统一，且和 `vue3` 一样支持链式调用。
-- 响应式数据在组件之间具有穿透性，默认即是双向数据流，不需要`v-model`指令，直接传参即可
+- **统一读写心智（`Function` + `Proxy`）**：`s()` 读取、`s(next)` 或 `s(prev => next)` 写入，无 `ref.value` 割裂感，基础类型与深层对象操作完全一致。
+- **任意解构 & 根对象替换不丢响应**：`const { age } = user.profile` 任意层级解构后仍保持双向响应；替换根对象 `user(newUser)` 时仅值实际变化的子节点精准触发。
+- **零全局状态 & 自动内存回收**：局部路径前缀树（Path Trie）配合 `WeakRef` / `FinalizationRegistry` 与无订阅 `computed` 自动解绑，杜绝 SPA 内存泄漏。
+- **Push-Pull 拓扑无闪烁调度**：借鉴 SolidJS / Preact Signals 三态依赖图与双向链表分支清理，彻底消除菱形依赖重复计算与条件分支遗留订阅。
+- **路径脊柱写时复制（Spine Copy-on-Write）**：深层写入自动维护祖先快照不可变与兄弟子树引用共享（`===`），零侵入对接 `@micro-reactive/react`（`useSyncExternalStore`）、`@micro-reactive/vue`（`customRef`）与 `@micro-reactive/solid`。
 
 ## 📦 Install
 
 ```bash
-# pnpm
-pnpm i micro-reactive
-# or npm
-npm i micro-reactive
-# or yarn
-yarn add micro-reactive
+pnpm add micro-reactive
+# Framework bindings (optional)
+pnpm add @micro-reactive/react
+pnpm add @micro-reactive/vue
+pnpm add @micro-reactive/solid
 ```
 
-## ⚡ Quick Start
-
-> [RunKit Playground](https://npm.runkit.com/micro-reactive)
-
-```bash
-# install micro-reactive-cli globally
-pnpm i -g micro-reactive-cli
-# create project
-micro create my-app
-# enter project
-cd my-app
-# install dependencies
-pnpm i
-# run dev
-pnpm dev
-```
-
-## 🦄 Usage
+## 🦄 Quick Usage
 
 ```ts
-import { useReactive, useEffect } from "micro-reactive";
+import { state, computed, effect, batch, patch } from 'micro-reactive';
 
-// 创建响应式对象
-const data = useReactive(1);
-let double = NaN;
-
-useEffect(() => {
-  // 读取data, 不加参数为读取操作
-  double = data() * 2;
+const user = state({
+  name: 'Alice',
+  profile: { count: 1, city: 'Hangzhou' },
 });
 
-console.log(double); // 2
+// 任意解构不丢失响应性
+const { count } = user.profile;
+const double = computed(() => count() * 2);
 
-// data写入3，加参数为写入操作
-data(3);
-console.log(double); // 6
+const stop = effect(() => {
+  console.log(`${user.name()}: double is ${double()}`);
+});
+// -> "Alice: double is 2"
+
+batch(() => {
+  count((c) => c + 2);
+  patch(user.profile, { city: 'Shanghai' });
+});
+// -> "Alice: double is 6"
+
+stop();
 ```
 
-## 🔑 API
+## 🔑 API Documentation
 
-> [API DOC](https://github.com/wulongshe/micro-reactive/blob/master/packages/core/API.md)
+- [Core API Reference](./packages/core/API.md)
+- [CLI & Framework Integration Guide](./packages/cli/README.md)
 
 ## 📄 License
 
-[MIT License](https://github.com/wulongshe/micro-reactive/blob/master/LICENSE.md) © 2023 [shewulong](https://github.com/wulongshe)
+[MIT License](./LICENSE.md) © 2023-2026 [shewulong](https://github.com/wulongshe)

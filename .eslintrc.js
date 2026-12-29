@@ -14,10 +14,17 @@ module.exports = {
         "node": true
       },
       "files": [
-        ".eslintrc.{js,cjs}"
+        ".eslintrc.{js,cjs}",
+        "commitlint.config.js",
+        "**/*.cjs",
+        "packages/cli/**/*.js",
+        "packages/template/**/*.js"
       ],
       "parserOptions": {
         "sourceType": "script"
+      },
+      "rules": {
+        "@typescript-eslint/no-var-requires": "off"
       }
     }
   ],

@@ -1,32 +1,35 @@
 {
   "name": "@micro-reactive-template/pack",
   "version": "0.0.0",
-  "author": "shewulong",
+  "type": "module",
+  "author": "",
   "license": "MIT",
-  "description": "",
-  "keywords": [],
+  "description": "TypeScript package starter powered by micro-reactive",
+  "keywords": [
+    "micro-reactive"
+  ],
   "bin": {
     "index": "bin/index.js"
   },
-  "module": "dist/index.mjs",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
-  "repository": {
-    "type": "git",
-    "url": "",
-    "directory": ""
-  },
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org"
-  },
   "scripts": {
+    "dev": "tsup src/index.ts --dts --format cjs,esm --watch",
     "build": "tsup src/index.ts --dts --format cjs,esm --minify --clean",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "files": [
@@ -34,10 +37,14 @@
     "dist"
   ],
   "engines": {
-    "node": ">=14.20.0"
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "micro-reactive": "^3.0.0"
   },
   "devDependencies": {
-    "tsup": "^7.2.0",
-    "vitest": "^0.23.4"
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
   }
 }

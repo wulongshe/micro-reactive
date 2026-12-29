@@ -1,6 +1,9 @@
 .DS_Store
 node_modules
 dist
+temp
+.vitepress/cache
+.vitepress/dist
 
 # local env files
 .env.local

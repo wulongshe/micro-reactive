@@ -1,19 +1,31 @@
 {
   "name": "micro",
-  "version": "3.3.0",
-  "description": "Reactive core based on `Function` and `Proxy`, and cli",
+  "private": true,
+  "packageManager": "pnpm@9.15.5",
+  "version": "3.0.0",
+  "description": "Zero-dependency fine-grained reactive core, first-party React/Vue/Solid bindings, and CLI monorepo",
   "scripts": {
-    "lint": "eslint",
-    "lint:fix": "eslint --fix",
+    "build": "pnpm --filter micro-reactive build && pnpm --filter \"@micro-reactive/*\" --filter micro-reactive-template build",
+    "test": "pnpm --filter micro-reactive --filter \"@micro-reactive/*\" test",
+    "typecheck": "pnpm --filter micro-reactive --filter \"@micro-reactive/*\" typecheck",
+    "bench": "pnpm --filter micro-reactive bench",
+    "lint": "eslint . --ext .js,.mjs,.ts,.tsx",
+    "lint:fix": "eslint . --ext .js,.mjs,.ts,.tsx --fix",
+    "prepare": "husky install",
     "lint-staged": "lint-staged",
-    "prettier": "npx pnpm recursive run prettier",
-    "test": "npx --no-install pnpm test --F micro-reactive",
+    "prettier": "pnpm -r run prettier",
     "ac": "git add . && cz",
     "cm": "cz"
   },
   "lint-staged": {
-    "packages/**/*.{js,ts}": [
-      "npm run lint"
+    "packages/!(template)/**/*.{js,mjs,ts,tsx}": [
+      "pnpm exec eslint"
+    ],
+    "packages/template/{*.js,scripts/**/*.js}": [
+      "pnpm exec eslint"
+    ],
+    "examples/**/*.{js,mjs,ts,tsx}": [
+      "pnpm exec eslint"
     ]
   },
   "config": {

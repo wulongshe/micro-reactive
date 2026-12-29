@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import type { Reactive } from 'micro-reactive'
+import type { State } from 'micro-reactive';
+import { useMicroRef } from '@micro-reactive/vue';
 
-defineProps<{
-  count: Reactive<number>
-}>()
+const props = defineProps<{
+  count: State<number>;
+}>();
+
+const countRef = useMicroRef(() => props.count);
 </script>
 
 <template>
-  <button type="button" @click="count(count() + 1)">count is {{ count() }}</button>
+  <button type="button" @click="countRef++">count is {{ countRef }}</button>
 </template>

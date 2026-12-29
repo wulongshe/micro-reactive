@@ -1,17 +1,24 @@
-import { defineStore } from 'micro-reactive'
+import { computed, state } from 'micro-reactive';
+import { defineStore } from 'micro-reactive/store';
 
-export default defineStore((ctx) => ({
-  id: 'counter',
-  state: {
-    count: 0
-  },
-  getters: {
-    double: () => ctx.count() * 2,
-    message: () => `double is ${ctx.double()}`
-  },
-  actions: {
-    increase: () => {
-      ctx.count(ctx.count() + 1)
-    }
+export default defineStore('counter', () => {
+  const count = state(0);
+  const double = computed(() => count() * 2);
+  const message = computed(() => `double is ${double()}`);
+
+  function increase() {
+    count((c) => c + 1);
   }
-}))
+
+  function reset() {
+    count(0);
+  }
+
+  return {
+    count,
+    double,
+    message,
+    increase,
+    reset,
+  };
+});

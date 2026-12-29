@@ -1,5 +1,6 @@
 **/dist/**
 **/node_modules/**
-**/template/**
-**/cli/**
-
+**/temp/**
+**/.vitepress/cache/**
+**/.vitepress/dist/**
+packages/template/public/**

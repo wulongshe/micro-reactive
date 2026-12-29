@@ -1,7 +1,24 @@
 {
   "name": "micro-reactive-cli",
-  "version": "1.2.2",
-  "description": "",
+  "version": "3.0.0",
+  "description": "Project scaffolding CLI for micro-reactive V3 (React, Vue 3, SolidJS, Native TS, and NPM Packages)",
+  "keywords": [
+    "cli",
+    "scaffold",
+    "template",
+    "reactive",
+    "signals",
+    "micro-reactive"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wulongshe/micro-reactive.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "bin": {
     "micro": "./bin/micro.js"
   },
@@ -10,19 +27,20 @@
     "scripts"
   ],
   "scripts": {
-    "prettier": "prettier -c --write \"bin/**/*\" \"scripts/**/*\""
+    "prettier": "prettier --write \"bin/**/*\" \"scripts/**/*\""
   },
   "author": "shewulong",
   "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
     "axios": "^1.4.0",
-    "compressing": "^1.9.1",
     "fs-extra": "^11.1.1",
     "inquirer": "^8.2.5",
-    "micro-reactive-template": "workspace:*",
+    "micro-reactive-template": "workspace:^",
     "mustache": "^4.2.0",
     "ora": "^5.4.1",
-    "prettier": "^3.0.3",
     "yargs": "^17.7.2"
   },
   "devDependencies": {

@@ -1,16 +1,25 @@
-import { useEffect } from 'micro-reactive'
-{{#isModuleStore }}
-import { count, increase, message } from './store'
-{{/isModuleStore }}
-{{^isModuleStore }}
-import store from './store'
+import { effect } from 'micro-reactive';
+<%#isModuleStore%>
+import { count, increase, message, reset } from './store';
+<%/isModuleStore%>
+<%^isModuleStore%>
+import store from './store';
 
-const { count, increase, message } = store
-{{/isModuleStore }}
+const { count, increase, message, reset } = store;
+<%/isModuleStore%>
 
-export function setupCounter(element: HTMLButtonElement) {
-  element.addEventListener('click', increase)
+export function setupCounter(
+  counterButton: HTMLButtonElement,
+  resetButton: HTMLButtonElement,
+  messageElement: HTMLElement,
+) {
+  counterButton.addEventListener('click', () => increase());
+  resetButton.addEventListener('click', () => reset());
 
-  useEffect(() => element.innerHTML = `count is ${count()}`)
-  useEffect(() => console.log(message()))
+  effect(() => {
+    counterButton.textContent = `count is ${count()}`;
+  });
+  effect(() => {
+    messageElement.textContent = message();
+  });
 }

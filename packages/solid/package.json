@@ -1,0 +1,69 @@
+{
+  "name": "@micro-reactive/solid",
+  "version": "3.0.0",
+  "author": "shewulong",
+  "license": "MIT",
+  "description": "Official SolidJS bindings for micro-reactive",
+  "keywords": [
+    "solid",
+    "solid-js",
+    "reactive",
+    "signals",
+    "lens",
+    "state-management",
+    "micro-reactive"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wulongshe/micro-reactive.git",
+    "directory": "packages/solid"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "solid": "./dist/index.js",
+        "browser": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepublishOnly": "pnpm run build",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prettier": "prettier --write \"src/**/*\" \"tests/**/*\""
+  },
+  "peerDependencies": {
+    "micro-reactive": "^3.0.0",
+    "solid-js": "^1.6.0"
+  },
+  "devDependencies": {
+    "micro-reactive": "workspace:*",
+    "solid-js": "^1.7.11",
+    "tsup": "^7.2.0",
+    "typescript": "^5.2.2",
+    "vitest": "^0.23.4"
+  }
+}

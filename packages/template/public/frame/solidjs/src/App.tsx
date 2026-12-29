@@ -1,24 +1,26 @@
-import './style.css'
-import typescriptLogo from './typescript.svg'
-// import Counter from './components/Counter'
-import Counter from './components/MicroCounter'
+import './style.css';
+import solidLogo from './assets/solid.svg';
+import Counter from './components/MicroCounter';
 
 export default function App() {
   return (
     <div>
-      <a href="https://vitejs.dev" target="_blank">
-        <img src="/vite.svg" className="logo" alt="Vite logo" />
-      </a>
-      <a href="https://www.solidjs.com/" target="_blank">
-        <img src={typescriptLogo} className="logo vanilla" alt="TypeScript logo" />
-      </a>
-      <h1>Vite + Solidjs</h1>
-      <div className="card">
-        <Counter></Counter>
+      <div>
+        <a href="https://vite.dev" target="_blank" rel="noreferrer">
+          <img src="/vite.svg" class="logo" alt="Vite logo" />
+        </a>
+        <a href="https://www.solidjs.com/" target="_blank" rel="noreferrer">
+          <img src={solidLogo} class="logo solid" alt="Solid logo" />
+        </a>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and TypeScript logos to learn more
-      </p>
+      <h1>Vite + Solid</h1>
+      <div class="card">
+        <Counter />
+        <p>
+          Edit <code>src/components/MicroCounter.tsx</code> and save to test HMR
+        </p>
+      </div>
+      <p class="read-the-docs">Powered by @micro-reactive/solid</p>
     </div>
-  )
+  );
 }
