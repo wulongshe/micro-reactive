@@ -7,11 +7,21 @@
   "keywords": [
     "reactive",
     "reactivity",
+    "fine-grained-reactivity",
     "signal",
     "signals",
+    "push-pull-signals",
     "proxy",
     "lens",
-    "state-management"
+    "immutable-snapshot",
+    "copy-on-write",
+    "state-management",
+    "store",
+    "cross-framework",
+    "react",
+    "vue",
+    "solidjs",
+    "typescript"
   ],
   "type": "module",
   "sideEffects": false,
@@ -52,6 +62,10 @@
     },
     "./package.json": "./package.json"
   },
+  "homepage": "https://wulongshe.github.io/micro-reactive/",
+  "bugs": {
+    "url": "https://github.com/wulongshe/micro-reactive/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wulongshe/micro-reactive.git",
@@ -74,7 +88,10 @@
     "docs:build": "vitepress build"
   },
   "files": [
-    "dist"
+    "dist",
+    "API.md",
+    "llms.txt",
+    "llms-full.txt"
   ],
   "engines": {
     "node": ">=16.0.0"

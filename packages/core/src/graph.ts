@@ -164,6 +164,15 @@ export function setActiveSub(sub: SubscriberNode | null): SubscriberNode | null 
 /**
  * Executes `fn` without collecting any reactive dependencies.
  *
+ * @example
+ * ```ts
+ * effect(() => {
+ *   const current = count();
+ *   const silent = untrack(() => otherState());
+ *   console.log(current, silent);
+ * });
+ * ```
+ *
  * @public
  */
 export function untrack<T>(fn: () => T): T {
@@ -178,6 +187,14 @@ export function untrack<T>(fn: () => T): T {
 
 /**
  * Batches multiple state updates into a single topological effect flush.
+ *
+ * @example
+ * ```ts
+ * batch(() => {
+ *   user.firstName('Grace');
+ *   user.lastName('Hopper');
+ * }); // downstream effects run only once
+ * ```
  *
  * @public
  */

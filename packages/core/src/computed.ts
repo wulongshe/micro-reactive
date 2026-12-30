@@ -435,8 +435,21 @@ function createComputedProxy<T>(node: ComputedNode<T>): State<T> | ReadonlyState
 
 /**
  * Creates a lazily-evaluated, memoized derived reactive state.
- * Pass a getter function for a `ReadonlyState<T>`, or `{ get, set }` for a writable `State<T>`.
+ * Pass a getter function for a `ReadonlyState<T>`, or `{ get, set }` for a writable `WritableComputed<T>`.
  * Also supports deep property destructuring (`const { total } = summary`) as fine-grained child computed lenses.
+ *
+ * @example
+ * ```ts
+ * import { state, computed } from 'micro-reactive';
+ *
+ * const items = state([{ price: 100, qty: 2 }]);
+ * const summary = computed(() => ({
+ *   count: items.length(),
+ *   total: items().reduce((acc, item) => acc + item.price * item.qty, 0),
+ * }));
+ * const { total } = summary;
+ * console.log(total()); // 200
+ * ```
  *
  * @public
  */

@@ -6,12 +6,21 @@
   "description": "Official React 18/19 bindings for micro-reactive based on useSyncExternalStore",
   "keywords": [
     "react",
+    "react-hooks",
+    "useSyncExternalStore",
     "reactive",
+    "fine-grained-reactivity",
     "signals",
+    "react-signals",
     "lens",
     "state-management",
+    "typescript",
     "micro-reactive"
   ],
+  "homepage": "https://wulongshe.github.io/micro-reactive/",
+  "bugs": {
+    "url": "https://github.com/wulongshe/micro-reactive/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wulongshe/micro-reactive.git",

@@ -140,6 +140,18 @@ function acquireForOwner<T>(node: ReadableState<T>, owner: Owner): BridgedSignal
  * - Tear-free & single-flush: reads live `peek(node)` snapshots and wraps `micro-reactive` flush waves in `solidBatch`.
  * - Leak-free: deduplicates `onCleanup` registration per Solid `Owner` and ignores undisposable `UNOWNED` roots.
  *
+ * @example
+ * ```tsx
+ * import { state } from 'micro-reactive';
+ * import { fromMicro } from '@micro-reactive/solid';
+ *
+ * const counter = state(0);
+ * export function Counter() {
+ *   const count = fromMicro(counter);
+ *   return <button onClick={() => counter((c) => c + 1)}>{count()}</button>;
+ * }
+ * ```
+ *
  * @public
  */
 export function fromMicro<T>(node: ReadableState<T>): Accessor<T> {
@@ -161,6 +173,12 @@ export function fromMicro<T>(node: ReadableState<T>): Accessor<T> {
 
 /**
  * Bridges a writable `micro-reactive` `State<T>` (or `WritableComputed<T>`) into a SolidJS-idiomatic `[get, set]` tuple.
+ *
+ * @example
+ * ```tsx
+ * const [name, setName] = useMicroSignal(user.name);
+ * return <input value={name()} onInput={(e) => setName(e.currentTarget.value)} />;
+ * ```
  *
  * @public
  */

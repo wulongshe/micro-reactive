@@ -7,12 +7,21 @@
   "keywords": [
     "vue",
     "vue3",
+    "composition-api",
+    "customRef",
     "reactive",
+    "fine-grained-reactivity",
     "signals",
+    "vue-signals",
     "lens",
     "state-management",
+    "typescript",
     "micro-reactive"
   ],
+  "homepage": "https://wulongshe.github.io/micro-reactive/",
+  "bugs": {
+    "url": "https://github.com/wulongshe/micro-reactive/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wulongshe/micro-reactive.git",

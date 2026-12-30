@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
+  base: process.env.VITEPRESS_BASE || '/',
   title: 'Micro Reactive',
   description: 'Zero-dependency fine-grained reactive core based on Callable Path-Lens Proxy and Push-Pull Signal Graph',
   themeConfig: {
@@ -9,6 +10,7 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: '/' },
       { text: 'API', link: '/API' },
+      { text: 'AI & MCP', link: '/ai' },
     ],
     sidebar: [
       {
@@ -16,6 +18,7 @@ export default defineConfig({
         items: [
           { text: 'Overview', link: '/' },
           { text: 'API Reference', link: '/API' },
+          { text: 'AI & MCP Integration', link: '/ai' },
         ],
       },
     ],

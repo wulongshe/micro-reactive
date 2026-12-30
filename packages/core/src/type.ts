@@ -328,6 +328,11 @@ type ReadonlyLensProps<T> = IsAny<T> extends true
 /**
  * Readonly reactive lens (returned by readonly `computed`).
  * Supports `node()` reading as well as deep property lens destructuring.
+ *
+ * @remarks
+ * Every lens is a callable function proxy. Always invoke with `()` to read the value
+ * (e.g. `summary.total()`, NOT `summary.total`).
+ *
  * @public
  */
 export type ReadonlyState<T> = GetterCall<T> & ReadonlyBrand & ReadonlyLensProps<T>;
@@ -354,6 +359,12 @@ export type WritableComputed<T> = SignalCall<T> &
 /**
  * Writable reactive lens (returned by `state`).
  * Supports `node()` read, `node(val | updater)` write, deep property access, and destructuring.
+ *
+ * @remarks
+ * - Always invoke with `()` to read (`user.name()`, NOT `user.name` which returns `Function.name`).
+ * - When `T` is a function type, wrap function values as `fnLens(() => nextFn)` so single-arg
+ *   calls are not treated as `updater(prev)`.
+ *
  * @public
  */
 export type State<T> = SignalCall<T> &

@@ -272,6 +272,19 @@ class EffectScopeImpl implements EffectScope, ScopeLike {
  * Nested effects created synchronously inside `fn` are owned by the parent effect and disposed before re-runs.
  * Accepts an `onCleanup` registrar parameter and returns a `StopHandle` disposer.
  *
+ * @example
+ * ```ts
+ * import { state, effect } from 'micro-reactive';
+ *
+ * const query = state('signals');
+ * const stop = effect((onCleanup) => {
+ *   const controller = new AbortController();
+ *   onCleanup(() => controller.abort());
+ *   void fetch(`/api?q=${query()}`, { signal: controller.signal });
+ * });
+ * stop();
+ * ```
+ *
  * @public
  */
 export function effect(fn: (onCleanup: OnCleanup) => void, options?: EffectOptions): StopHandle {
@@ -303,6 +316,15 @@ export function effect(fn: (onCleanup: OnCleanup) => void, options?: EffectOptio
 
 /**
  * Creates an `EffectScope` object capable of capturing and collectively disposing reactive effects and watchers.
+ *
+ * @example
+ * ```ts
+ * const scope = effectScope();
+ * scope.run(() => {
+ *   effect(() => console.log(count()));
+ * });
+ * scope.stop(); // disposes all effects and watchers created inside scope.run()
+ * ```
  *
  * @public
  */

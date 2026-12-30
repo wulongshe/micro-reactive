@@ -37,6 +37,18 @@ function isVueSSR(): boolean {
  * Note: As with standard Vue Composition API lifecycle hooks, call `useMicroRef` synchronously
  * during `setup()` (before the first `await`) or inside an active Vue `effectScope`.
  *
+ * @example
+ * ```vue
+ * <script setup lang="ts">
+ * import { state } from 'micro-reactive';
+ * import { useMicroRef } from '@micro-reactive/vue';
+ *
+ * const user = state({ name: 'Alice' });
+ * const name = useMicroRef(user.name); // auto-unwraps in <template> and works with v-model
+ * </script>
+ * <template><input v-model="name" /></template>
+ * ```
+ *
  * @public
  */
 export function useMicroRef<T>(node: State<T> | WritableComputed<T> | SignalCall<T>): Ref<T>;
@@ -148,6 +160,13 @@ export function useMicroRef<T>(nodeOrGetter: ReadableState<T> | (() => ReadableS
  * Skips persistent effect registration during Vue SSR or when called without an active Vue scope
  * to prevent global store subscription leaks.
  * Call synchronously before any `await` in `async setup()` or within an active `effectScope`.
+ *
+ * @example
+ * ```ts
+ * useMicroEffect(() => {
+ *   console.log('User changed:', user.name());
+ * });
+ * ```
  *
  * @public
  */

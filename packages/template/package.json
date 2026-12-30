@@ -7,8 +7,16 @@
     "scaffold",
     "reactive",
     "signals",
+    "react",
+    "vue3",
+    "solidjs",
+    "typescript",
     "micro-reactive"
   ],
+  "homepage": "https://wulongshe.github.io/micro-reactive/",
+  "bugs": {
+    "url": "https://github.com/wulongshe/micro-reactive/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wulongshe/micro-reactive.git",

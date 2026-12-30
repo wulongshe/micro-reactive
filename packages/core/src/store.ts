@@ -273,6 +273,23 @@ function createCompositionStore<Id extends string, R extends Record<string | sym
  *
  * All state properties, computed getters, and batched bound actions can be freely destructured without losing reactivity.
  *
+ * @example
+ * ```ts
+ * import { state, computed } from 'micro-reactive';
+ * import { defineStore } from 'micro-reactive/store';
+ *
+ * export const counterStore = defineStore('counter', () => {
+ *   const count = state(0);
+ *   const double = computed(() => count() * 2);
+ *   const increment = (step = 1) => count((c) => c + step);
+ *   return { count, double, increment };
+ * });
+ *
+ * const { count, double, increment } = counterStore;
+ * increment(2);
+ * console.log(count(), double()); // 2, 4
+ * ```
+ *
  * @public
  */
 export function defineStore<

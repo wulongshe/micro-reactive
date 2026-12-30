@@ -48,6 +48,23 @@ export type InitializerArg<T> = 0 extends 1 & T
  * Optionally accepts a `selector` and custom `isEqual` comparator to subscribe to derived slices
  * without causing unnecessary re-renders.
  *
+ * @remarks
+ * During React render, ALWAYS subscribe via `useValue(lens)` rather than calling `lens()` directly,
+ * because bare `lens()` reads do not subscribe the React component to re-render.
+ *
+ * @example
+ * ```tsx
+ * import { state } from 'micro-reactive';
+ * import { useValue } from '@micro-reactive/react';
+ *
+ * const user = state({ name: 'Alice', visits: 0 });
+ *
+ * export function ProfileBadge() {
+ *   const name = useValue(user.name);
+ *   return <button onClick={() => user.visits((n) => n + 1)}>{name}</button>;
+ * }
+ * ```
+ *
  * @public
  */
 export function useValue<T>(node: ReadableState<T>): T;
@@ -116,6 +133,12 @@ export function useValue<T, S = T>(
  * Note: A function `initialValue` is treated as a lazy initializer `() => T`
  * (wrap function values as `() => myFn`, matching `React.useState`).
  *
+ * @example
+ * ```tsx
+ * const form = useMicroState({ email: '', remember: true });
+ * const email = useValue(form.email);
+ * ```
+ *
  * @public
  */
 export function useMicroState<T>(initialValue: InitializerArg<T>, options?: StateOptions<T>): State<T> {
@@ -133,6 +156,12 @@ export function useMicroState<T>(initialValue: InitializerArg<T>, options?: Stat
  *
  * Safe under React 18/19 Concurrent Rendering and StrictMode: uses Fiber-managed `useMemo`
  * without mutating `.current` refs during render or risking stale prop reads before commit.
+ *
+ * @example
+ * ```tsx
+ * const scaled = useMicroComputed(() => counter() * factor, [factor]);
+ * const value = useValue(scaled);
+ * ```
  *
  * @public
  */
@@ -160,6 +189,13 @@ export function useMicroComputed<T>(
  *
  * Pass a React `deps` array whenever `fn` closes over React props or local React state
  * (especially when React state gates which signals are read); omit `deps` only for pure signal-driven effects.
+ *
+ * @example
+ * ```tsx
+ * useMicroEffect(() => {
+ *   document.title = `Count: ${counter()}`;
+ * });
+ * ```
  *
  * @public
  */

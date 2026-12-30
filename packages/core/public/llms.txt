@@ -1,0 +1,33 @@
+# micro-reactive
+
+> Zero-dependency fine-grained reactive state library (V3) built on Callable Path-Lens `Proxy`, Spine Copy-on-Write immutable snapshots, and an O(1) Push-Pull Signal Graph — with official React 18/19, Vue 3, and SolidJS bindings.
+
+## Core V3 Mental Model (Read First)
+
+- **Unified Callable Lenses**: Every `State<T>` and `ReadonlyState<T>` is a callable function proxy.
+  - **Read**: `lens()` (zero arguments). **NEVER** read `user.name` without `()` — `user.name` accesses `Function.prototype.name` instead of the state value!
+  - **Write**: `lens(nextValue)` or `lens((prev) => nextValue)` (never `lens.value = ...` or `user.name = ...`).
+  - **Storing Function Values**: When `T` is a function, wrap writes as `fnLens(() => myFn)` so single-arg calls are not treated as `updater(prev)`.
+- **Destructuring-Safe Reactivity**: `const { count } = app.user.profile` and `const [first] = items` return live reactive `State` lenses that stay two-way bound even if `app.user` is replaced at the root.
+- **Framework Bridges**:
+  - React 18/19 (`@micro-reactive/react`): `useValue(lens, selector?, isEqual?)`, `useMicroState`, `useMicroComputed`, `useMicroEffect`.
+  - Vue 3 (`@micro-reactive/vue`): `useMicroRef(lens | () => lens)`, `useMicroEffect`.
+  - SolidJS (`@micro-reactive/solid`): `fromMicro(lens)`, `useMicroSignal(lens)`.
+- **No V2 Legacy APIs**: V2 `signal()`, `memo()`, Vue `v-micro` directive, and Solid `vite-plugin-track-effect` were removed in V3. Use `state()`, `computed()`, `watch()`, `effect()`, `defineStore()`, and the official `@micro-reactive/*` packages.
+
+## Documentation & AI Context
+
+- [Full LLM Reference (llms-full.txt)](https://github.com/wulongshe/micro-reactive/blob/master/llms-full.txt): Single-file complete V3 API signatures, store patterns, React/Vue/Solid bindings, and anti-pattern checklist.
+- [Agent Skill (SKILL.md)](https://github.com/wulongshe/micro-reactive/blob/master/skills/micro-reactive/SKILL.md): Installable AI agent skill (`npx skills add wulongshe/micro-reactive`).
+- [Core API Reference (API.md)](https://github.com/wulongshe/micro-reactive/blob/master/packages/core/API.md): Detailed core and `micro-reactive/store` API specification.
+- [English README](https://github.com/wulongshe/micro-reactive/blob/master/README.md): Overview, comparison matrix, and quick start.
+- [Chinese README (简体中文)](https://github.com/wulongshe/micro-reactive/blob/master/README.zh-CN.md): 中文概览、架构特性与快速上手。
+- [Changelog & V2-to-V3 Migration](https://github.com/wulongshe/micro-reactive/blob/master/CHANGELOG.md): Release history and breaking-change migration table.
+
+## Packages
+
+- [`micro-reactive`](https://www.npmjs.com/package/micro-reactive): Core reactive primitives (`state`, `computed`, `effect`, `watch`, `effectScope`, `batch`, `patch`, `peek`, `raw`, `subscribe`) and optional structured store subpath (`micro-reactive/store` -> `defineStore`).
+- [`@micro-reactive/react`](https://www.npmjs.com/package/@micro-reactive/react): React 18/19 Concurrent-safe hooks built on `useSyncExternalStore`.
+- [`@micro-reactive/vue`](https://www.npmjs.com/package/@micro-reactive/vue): Vue 3 Composition API bridge built on `customRef` and `onScopeDispose` (SSR-safe).
+- [`@micro-reactive/solid`](https://www.npmjs.com/package/@micro-reactive/solid): SolidJS universal signal bridge (`fromMicro`, `useMicroSignal`) with `solidBatch` coalescing.
+- [`micro-reactive-cli`](https://www.npmjs.com/package/micro-reactive-cli): Project scaffolding CLI (`micro create <app>`) for React, Vue 3, SolidJS, Native TS, and library packages.

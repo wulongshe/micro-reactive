@@ -1,0 +1,310 @@
+# micro-reactive (V3) — Complete LLM & AI Agent Reference
+
+> Zero-dependency fine-grained reactive core based on Callable Path-Lens `Proxy`, Spine Copy-on-Write immutable snapshots, and an O(1) Push-Pull Signal Graph, with official React 18/19, Vue 3, and SolidJS adapters.
+
+---
+
+## 1. Installation & Entry Points
+
+```bash
+pnpm add micro-reactive
+
+# Optional framework adapters (install matching host framework adapter)
+pnpm add @micro-reactive/react
+pnpm add @micro-reactive/vue
+pnpm add @micro-reactive/solid
+
+# Optional scaffolding CLI
+pnpm add -g micro-reactive-cli
+micro create my-app
+```
+
+| Import Specifier | Exports |
+| --- | --- |
+| `micro-reactive` | `state`, `reactive`, `computed`, `effect`, `watch`, `effectScope`, `getCurrentScope`, `onScopeDispose`, `batch`, `untrack`, `peek`, `patch`, `raw`, `isRaw`, `isState`, `isComputed`, `subscribe`, `registerBatcher` |
+| `micro-reactive/store` | `defineStore` (+ `Store`, `SetupStore`, `StoreOptions` types) |
+| `@micro-reactive/react` | `useValue`, `useMicroState`, `useMicroComputed`, `useMicroEffect` |
+| `@micro-reactive/vue` | `useMicroRef`, `useMicroEffect` |
+| `@micro-reactive/solid` | `fromMicro`, `useMicroSignal` |
+
+---
+
+## 2. Critical Rules & Anti-Patterns (Avoid Common AI Mistakes)
+
+| Rule | DO (Correct V3) | DON'T (Broken / Legacy) | Why |
+| --- | --- | --- | --- |
+| **Read a lens** | `user.name()` / `items.length()` | `user.name` / `items.length` | Every lens is a `Function` proxy. Without `()`, `user.name` is the lens proxy (and in TS, `Function.name` is typed `string`, hiding bugs!). |
+| **Write a lens** | `user.name('Bob')` or `count(c => c + 1)` | `user.name = 'Bob'` or `count.value = 1` | Property assignment throws `TypeError`; core lenses do NOT use `.value` (only Vue `useMicroRef` returns a Vue `Ref` with `.value`). |
+| **Store a function** | `fnState(() => myCallback)` | `fnState(myCallback)` | Single-argument functions passed to `s(fn)` are invoked as `updater(prev)`. Wrap function values in `() => fn`. |
+| **Shallow merge object** | `patch(user, { city: 'Shanghai' })` | `Object.assign(user, ...)` | `patch()` performs Spine Copy-on-Write and skips updates if all fields are `Object.is` unchanged. |
+| **Class / heavy instances** | `state({ map: raw(new MyEngine()) })` | Mutating class internals expecting deep lenses | Built-ins (`Date`, `Map`, `Set`, `RegExp`, `Promise`, TypedArrays) and custom classes / `raw(obj)` are atomic opaque values. |
+| **React rendering** | `const name = useValue(user.name)` | `<div>{user.name()}</div>` in React JSX | Bare `lens()` inside React render does NOT subscribe the component to re-render. Always use `useValue()`. |
+| **Vue `<template>`** | `const name = useMicroRef(user.name)` | Passing raw `user.name` to `v-model` | `useMicroRef` wraps a lens in Vue `customRef` so `<template>` auto-unwraps it and `v-model` two-way binds cleanly. |
+| **Singleton Store** | `counterStore.increment()` | `const store = counterStore()` (Pinia style) | `defineStore(...)` returns the live singleton `Store` proxy directly. Calling `store()` with 0 args reads its state snapshot! |
+| **V3 vs V2 APIs** | `state()`, `computed()`, `fromMicro()` | `signal()`, `memo()`, `v-micro` | V2 `signal`, `memo`, Vue `v-micro`, and Solid compiler plugins were removed in V3. |
+
+---
+
+## 3. Core Primitives (`micro-reactive`)
+
+### 3.1 `state(initialValue, options?)` (alias: `reactive`)
+
+```ts
+function state<T>(initialValue: T, options?: StateOptions<T>): State<T>;
+interface StateOptions<T = any> {
+  equals?: ((prev: T, next: T) => boolean) | false; // default: Object.is
+  name?: string;
+}
+```
+
+- **Read**: `s()` (tracks dependency inside `computed`, `effect`, or `watch`).
+- **Write**: `s(nextValue)` or `s((prev) => nextValue)` (functional updater does NOT track `s` in enclosing effects). Supports `s(undefined)` because dispatch checks `arguments.length === 0` vs `> 0`.
+- **Arbitrary Destructuring**:
+  ```ts
+  const app = state({
+    user: { name: 'Alice', tags: ['admin', 'core'] },
+    theme: 'dark' as 'dark' | 'light',
+  });
+
+  const { name, tags } = app.user;
+  const [firstTag] = tags;
+
+  firstTag('owner'); // updates app().user.tags[0] via Spine Copy-on-Write
+  tags.push('v3');   // array mutators (push/pop/splice/sort/...) run CoW automatically
+
+  // Replacing the root object notifies ONLY child lenses whose values actually changed:
+  app.user({ name: 'Alice', tags: ['owner', 'core', 'v3'] }); // `name` subscribers do NOT re-run!
+  ```
+- **Object Operators**: `'key' in objState` and `Object.keys(objState)` track reactively; `delete objState.optionalKey` performs a CoW property deletion.
+- **Nullable Containers**: On `State<{ a: number } | null>`, `s.a` is still accessible as `State<number | undefined>` so lenses can be destructured before data loads.
+
+### 3.2 `peek`, `patch`, `raw`, `isRaw`, `isState`, `isComputed`
+
+```ts
+function peek<T>(node: ReadableState<T>): T;
+function patch<T extends Record<PropertyKey, any>>(
+  node: State<T> | WritableComputed<T> | Store<any, T, any, any>,
+  partial: Partial<T> | ((prev: T) => Partial<T>),
+): T;
+function raw<T extends object>(value: T): Raw<T>;
+function isRaw(value: unknown): boolean;
+function isState<T = unknown>(value: unknown): value is ReadableState<T>;
+function isComputed<T = unknown>(value: unknown): value is ReadonlyState<T> | WritableComputed<T>;
+```
+
+- `peek(node)`: Reads current value without tracking dependencies.
+- `patch(node, partial | updater)`: Shallow-merges plain-object properties (compile-time and runtime guarded against arrays/primitives). No-op if all patched fields match via `Object.is` (unless `equals: false`).
+- `raw(obj)`: Marks a plain object or class instance as atomic `Raw<T>` (both at runtime via `WeakSet` — safe on `Object.freeze` — and at compile time so TypeScript forwards native methods instead of child lenses).
+
+### 3.3 `computed(getter | { get, set }, options?)`
+
+```ts
+function computed<T>(getter: (prev?: T) => T, options?: StateOptions<T>): ReadonlyState<T>;
+function computed<T>(
+  accessor: { get: (prev?: T) => T; set: (value: T) => void },
+  options?: StateOptions<T>,
+): WritableComputed<T>;
+```
+
+- Lazily evaluated, glitch-free memoized derived state.
+- Automatically detaches upstream subscriptions when no active `effect` / `watch` / `subscribe` listener observes it (preventing memory leaks on short-lived derived lenses while remaining valid for on-demand `c()` reads via global epoch validation).
+- Supports fine-grained child lens destructuring:
+  ```ts
+  const cart = state([{ price: 50, qty: 2 }]);
+  const summary = computed(() => ({
+    items: cart.length(),
+    total: cart().reduce((sum, item) => sum + item.price * item.qty, 0),
+  }));
+  const { total } = summary; // ReadonlyState<number>
+  console.log(total()); // 100
+  ```
+
+### 3.4 `effect`, `watch`, `effectScope`, `getCurrentScope`, `onScopeDispose`
+
+```ts
+function effect(fn: (onCleanup: OnCleanup) => void, options?: EffectOptions): StopHandle;
+interface EffectOptions {
+  scheduler?: (run: () => void) => void;
+  name?: string;
+  detached?: boolean; // when true, ignores enclosing effectScope / parent effect
+}
+```
+
+```ts
+function watch<S, Immediate extends boolean = false>(
+  source: S, // State<T>, ReadonlyState<T>, () => T, or readonly tuple [s1, s2] as const
+  cb: (value, oldValue, onCleanup: OnCleanup) => void,
+  options?: { immediate?: Immediate; flush?: 'sync' | 'microtask'; once?: boolean },
+): StopHandle;
+```
+
+- `effect`: Runs synchronously once on creation, tracks dynamic dependencies, disposes nested child effects before re-running, and runs registered `onCleanup` before each re-run and on `stop()`.
+- `watch`: Lazy by default (`immediate: false`). Supports `flush: 'sync'` (default) or `flush: 'microtask'` (coalesces multiple synchronous ticks into one microtask callback) and `once: true`.
+- `effectScope(detached?)`: Groups effects and watchers for one-call disposal via `scope.stop()`. Use `onScopeDispose(fn, failSilently?)` inside an active scope or effect to register custom teardown logic.
+
+### 3.5 `batch`, `untrack`, `subscribe`, `registerBatcher`
+
+```ts
+function batch<T>(fn: () => T): T;
+function untrack<T>(fn: () => T): T;
+function subscribe(node: ReadableState<any>, listener: () => void): StopHandle;
+function registerBatcher(batcher: (run: () => void) => void): () => void;
+```
+
+- `batch(fn)`: Coalesces multiple writes into a single topological effect flush at the outermost batch exit.
+- `untrack(fn)`: Temporarily pauses dependency tracking while executing `fn`.
+- `subscribe(node, listener)`: Fires `listener` whenever `node`'s value changes (does not run immediately; detached from ambient `effectScope`).
+
+---
+
+## 4. Structured Stores (`micro-reactive/store`)
+
+`defineStore` creates a **live singleton store proxy** (do NOT call `store()` expecting a Pinia store instance — `store()` reads the plain state snapshot!). Every store works seamlessly with `isState`, `peek`, `patch`, and `subscribe`, plus built-in `$id`, `$reset()`, `$patch(partial | updater)`, and `$subscribe((snapshot) => void)`.
+
+### 4.1 Setup Store (Recommended for full TS inference & composition)
+
+```ts
+import { state, computed } from 'micro-reactive';
+import { defineStore } from 'micro-reactive/store';
+
+export const todoStore = defineStore('todos', () => {
+  const filter = state<'all' | 'done'>('all');
+  const items = state([{ id: 1, text: 'Ship V3', done: true }]);
+
+  const visible = computed(() =>
+    filter() === 'all' ? items() : items().filter((item) => item.done),
+  );
+
+  function add(text: string) {
+    items.push({ id: Date.now(), text, done: false });
+  }
+
+  return { filter, items, visible, add };
+});
+
+// Direct destructuring — lenses & actions stay bound and reactive!
+const { filter, visible, add } = todoStore;
+add('Write llms.txt'); // actions are automatically wrapped in batch()
+todoStore.$patch({ filter: 'done' });
+todoStore.$reset();    // deep-clones and restores initial state of all top-level state() fields
+```
+
+### 4.2 Options Store
+
+```ts
+import { defineStore } from 'micro-reactive/store';
+
+export const counterStore = defineStore({
+  id: 'counter',
+  state: () => ({ count: 0, step: 1 }),
+  getters: {
+    double(): number {
+      return this.count() * 2;
+    },
+  },
+  actions: {
+    increment() {
+      this.count((c) => c + this.step());
+    },
+  },
+});
+```
+
+---
+
+## 5. Official Framework Adapters
+
+### 5.1 React 18 & 19 (`@micro-reactive/react`)
+
+Built on `useSyncExternalStore` + Spine Copy-on-Write snapshots (Concurrent Mode & StrictMode safe).
+
+```tsx
+import { state } from 'micro-reactive';
+import { useValue, useMicroState, useMicroComputed, useMicroEffect } from '@micro-reactive/react';
+
+const userStore = state({ profile: { name: 'Alice', score: 10 }, theme: 'dark' });
+
+export function ScoreCard({ bonus }: { bonus: number }) {
+  // 1. Subscribe only to `profile.name` (theme or score updates won't re-render if using child lens!)
+  const name = useValue(userStore.profile.name);
+
+  // 2. Optional selector + custom equality on a larger object lens:
+  const isHigh = useValue(userStore.profile, (p) => p.score >= 100);
+
+  // 3. Component-local reactive lens (pass child lenses to children without parent re-renders):
+  const draft = useMicroState({ note: '' });
+  const note = useValue(draft.note);
+
+  // 4. Component-scoped computed: pass `deps` whenever `getter` closes over React props/state!
+  const totalScore = useMicroComputed(() => userStore.profile.score() + bonus, [bonus]);
+  const total = useValue(totalScore);
+
+  // 5. Component-scoped reactive effect (pass `deps` if closing over React props/state):
+  useMicroEffect(() => {
+    console.log('Total score is now', totalScore());
+  }, [totalScore]);
+
+  return (
+    <div>
+      <h3>{name}: {total}</h3>
+      <input value={note} onChange={(e) => draft.note(e.target.value)} />
+      <button onClick={() => userStore.profile.score((s) => s + 10)}>+10</button>
+    </div>
+  );
+}
+```
+
+### 5.2 Vue 3 (`@micro-reactive/vue`)
+
+Built on `customRef` + `onScopeDispose` with automatic SSR passive mode (`ssrContextKey` detection prevents server memory leaks).
+
+```vue
+<script setup lang="ts">
+import { state } from 'micro-reactive';
+import { useMicroRef, useMicroEffect } from '@micro-reactive/vue';
+
+const props = defineProps<{ userId: string }>();
+const users = state<Record<string, { name: string }>>({
+  u1: { name: 'Alice' },
+  u2: { name: 'Bob' },
+});
+
+// Static lens -> writable Vue Ref<string> (works directly with v-model & template auto-unwrapping)
+const u1Name = useMicroRef(users.u1.name);
+
+// Dynamic lens getter -> automatically switches subscription when props.userId or reactive signals change!
+const activeName = useMicroRef(() => users[props.userId].name);
+
+// Call useMicroRef and useMicroEffect synchronously before the first `await` in async setup()
+useMicroEffect(() => {
+  console.log('Active user:', activeName.value);
+});
+</script>
+
+<template>
+  <input v-model="activeName" />
+  <p>U1: {{ u1Name }}</p>
+</template>
+```
+
+### 5.3 SolidJS (`@micro-reactive/solid`)
+
+Zero compiler plugins required. Bridges lenses into Solid `Accessor<T>` with per-`Owner` ref-counted subscriptions, `solidBatch` flush coalescing, and universal SSR safety (`getListener() !== null`).
+
+```tsx
+import { state } from 'micro-reactive';
+import { fromMicro, useMicroSignal } from '@micro-reactive/solid';
+
+const counter = state({ count: 0, label: 'Clicks' });
+
+export function SolidCounter() {
+  const [count, setCount] = useMicroSignal(counter.count);
+  const label = fromMicro(counter.label);
+
+  return (
+    <button onClick={() => setCount((c) => c + 1)}>
+      {label()}: {count()}
+    </button>
+  );
+}
+```

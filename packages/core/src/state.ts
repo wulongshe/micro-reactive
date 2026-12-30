@@ -536,6 +536,21 @@ export function getInternalNode(node: ReadableState<any>): SourceNode {
  * Creates a reactive state lens supporting zero-arg read `s()`, single-arg write `s(next | updater)`,
  * chainable property access `s.a.b`, and arbitrary destructuring `const { b } = s.a` without losing reactivity.
  *
+ * @remarks
+ * - Always call lenses with `()` to read (`user.name()`, never `user.name`).
+ * - Do not assign properties directly (`user.name = 'Bob'` throws); call `user.name('Bob')` instead.
+ * - To store a function value inside `State<(...args) => any>`, wrap it as `fnState(() => myFn)`.
+ *
+ * @example
+ * ```ts
+ * import { state } from 'micro-reactive';
+ *
+ * const user = state({ name: 'Alice', profile: { count: 0 } });
+ * const { count } = user.profile; // destructured lens stays reactive
+ * count((n) => n + 1);
+ * console.log(user.name(), count()); // 'Alice', 1
+ * ```
+ *
  * @public
  */
 export function state<T>(initialValue: T, options?: StateOptions<T>): State<T> {
@@ -553,7 +568,15 @@ export function state<T>(initialValue: T, options?: StateOptions<T>): State<T> {
 export const reactive = state;
 
 /**
- * Reads the current value of a `State` or `ReadonlyState` without tracking dependencies.
+ * Reads the current value of a `State`, `ReadonlyState`, or `Store` without tracking dependencies.
+ *
+ * @example
+ * ```ts
+ * effect(() => {
+ *   // Re-runs only when `trigger()` changes, not when `count` changes:
+ *   if (trigger()) console.log(peek(count));
+ * });
+ * ```
  *
  * @public
  */
@@ -563,6 +586,14 @@ export function peek<T>(node: ReadableState<T>): T {
 
 /**
  * Performs a shallow partial merge update on a writable plain-object `State`, `WritableComputed`, or `Store`.
+ * Skips cloning and notifications if all patched properties are already `Object.is` equal.
+ *
+ * @example
+ * ```ts
+ * const profile = state({ name: 'Alice', city: 'Hangzhou', visits: 1 });
+ * patch(profile, { city: 'Shanghai' });
+ * patch(profile, (prev) => ({ visits: prev.visits + 1 }));
+ * ```
  *
  * @public
  */
@@ -702,6 +733,14 @@ class SubscriptionNode implements RunnableEffect {
  * Vue `customRef`, or custom bridges). The listener runs only on changes (not immediately upon subscription).
  *
  * Detached from any ambient `effectScope` so caller controls lifetime explicitly via the returned `StopHandle`.
+ *
+ * @example
+ * ```ts
+ * const stop = subscribe(user.profile, () => {
+ *   console.log('Latest snapshot:', peek(user.profile));
+ * });
+ * stop();
+ * ```
  *
  * @public
  */

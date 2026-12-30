@@ -12,6 +12,14 @@ const rawObjects = new WeakSet<object>();
  *
  * Works safely on frozen objects (`Object.freeze`) without mutating the object itself.
  *
+ * @example
+ * ```ts
+ * const canvasStore = state({
+ *   zoom: 1,
+ *   engine: raw(new ThirdPartyEngine()),
+ * });
+ * ```
+ *
  * @public
  */
 export function raw<T extends object>(value: T): Raw<T> {

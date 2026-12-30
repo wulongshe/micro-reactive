@@ -17,6 +17,21 @@ import type {
  *
  * Lazy by default (`immediate: false`). Supports `{ immediate, flush: 'sync' | 'microtask', once }`.
  *
+ * @example
+ * ```ts
+ * import { state, watch } from 'micro-reactive';
+ *
+ * const first = state('Ada');
+ * const last = state('Lovelace');
+ * const stop = watch(
+ *   [first, last] as const,
+ *   ([nextFirst, nextLast], [prevFirst, prevLast]) => {
+ *     console.log(`${prevFirst} ${prevLast} -> ${nextFirst} ${nextLast}`);
+ *   },
+ *   { flush: 'microtask' },
+ * );
+ * ```
+ *
  * @public
  */
 export function watch<S extends WatchSource<any>, Immediate extends boolean = false>(

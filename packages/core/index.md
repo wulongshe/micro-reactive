@@ -9,6 +9,9 @@ hero:
     - theme: brand
       text: API Reference
       link: /API
+    - theme: alt
+      text: AI & MCP Guide
+      link: /ai
 
 features:
   - title: Unified Callable Lens
