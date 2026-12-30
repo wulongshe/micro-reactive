@@ -55,4 +55,4 @@ jobs:
         if: steps.check_token.outputs.enabled == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: pnpm -r --workspace-concurrency=1 publish --access public --no-git-checks --registry https://registry.npmjs.org
+        run: pnpm --config.workspace-concurrency=1 -r publish --access public --no-git-checks --registry https://registry.npmjs.org

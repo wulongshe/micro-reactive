@@ -14,7 +14,7 @@
     "prepare": "husky install",
     "lint-staged": "lint-staged",
     "prettier": "pnpm -r run prettier",
-    "release": "pnpm run test && pnpm run build && pnpm -r --workspace-concurrency=1 publish --access public --registry https://registry.npmjs.org",
+    "release": "pnpm run test && pnpm run build && pnpm --config.workspace-concurrency=1 -r publish --access public --registry https://registry.npmjs.org",
     "ac": "git add . && cz",
     "cm": "cz"
   },
