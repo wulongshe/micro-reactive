@@ -1,6 +1,6 @@
 {
   "name": "micro-reactive",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "author": "shewulong",
   "license": "MIT",
   "description": "Zero-dependency fine-grained reactive core based on Callable Path-Lens Proxy and Push-Pull Signal Graph",

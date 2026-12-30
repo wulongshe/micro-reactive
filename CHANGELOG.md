@@ -2,6 +2,16 @@
 
 All notable changes to `micro-reactive` and its official ecosystem packages are documented in this file.
 
+## [3.0.2] - 2026-12-29
+
+### Enhancements & Tooling
+
+- **Context7 MCP Configuration (`context7.json`)**:
+  - Added root `context7.json` with anti-hallucination V3 coding agent rules so Context7 MCP injects callable-lens invariants automatically.
+- **Sequential Monorepo Release & CI Publish Workflow**:
+  - Updated `pnpm run release` to publish packages sequentially (`--workspace-concurrency=1`), preventing concurrent npm 2FA staging conflicts, and aligned all 6 ecosystem packages (`micro-reactive`, `@micro-reactive/react`, `@micro-reactive/vue`, `@micro-reactive/solid`, `micro-reactive-template`, `micro-reactive-cli`) at `3.0.2`.
+  - Added `.github/workflows/release.yml` for automated sequential npm publishing via `NPM_TOKEN` on GitHub Release.
+
 ## [3.0.1] - 2026-12-29
 
 ### Enhancements

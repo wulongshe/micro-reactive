@@ -1,0 +1,58 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - name: Check NPM_TOKEN availability
+        id: check_token
+        run: |
+          if [ -z "$NPM_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::NPM_TOKEN secret is not configured yet; skipping automated npm publish. Add a Granular Access Token (Bypass 2FA) as NPM_TOKEN in GitHub Settings -> Secrets and variables -> Actions to auto-publish on GitHub Release."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check_token.outputs.enabled == 'true'
+
+      - uses: pnpm/action-setup@v4
+        if: steps.check_token.outputs.enabled == 'true'
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        if: steps.check_token.outputs.enabled == 'true'
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        if: steps.check_token.outputs.enabled == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify & Build
+        if: steps.check_token.outputs.enabled == 'true'
+        run: |
+          pnpm run lint
+          pnpm run build
+          pnpm run typecheck
+          pnpm run test
+
+      - name: Publish workspace packages sequentially
+        if: steps.check_token.outputs.enabled == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: pnpm -r --workspace-concurrency=1 publish --access public --no-git-checks --registry https://registry.npmjs.org

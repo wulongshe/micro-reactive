@@ -2,7 +2,7 @@
   "name": "micro",
   "private": true,
   "packageManager": "pnpm@9.15.5",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Zero-dependency fine-grained reactive core, first-party React/Vue/Solid bindings, and CLI monorepo",
   "scripts": {
     "build": "pnpm --filter micro-reactive build && pnpm --filter \"@micro-reactive/*\" --filter micro-reactive-template build",
@@ -14,7 +14,7 @@
     "prepare": "husky install",
     "lint-staged": "lint-staged",
     "prettier": "pnpm -r run prettier",
-    "release": "pnpm run test && pnpm run build && pnpm -r publish --access public --registry https://registry.npmjs.org",
+    "release": "pnpm run test && pnpm run build && pnpm -r --workspace-concurrency=1 publish --access public --registry https://registry.npmjs.org",
     "ac": "git add . && cz",
     "cm": "cz"
   },

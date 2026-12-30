@@ -1,6 +1,6 @@
 {
   "name": "@micro-reactive/vue",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "author": "shewulong",
   "license": "MIT",
   "description": "Official Vue 3 bindings for micro-reactive based on customRef and onScopeDispose",

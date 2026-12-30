@@ -1,0 +1,24 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "micro-reactive",
+  "description": "Zero-dependency fine-grained reactive core built on Callable Path-Lens Proxy, Spine Copy-on-Write snapshots, and Push-Pull Signal Graph with first-party React, Vue 3, and SolidJS bindings.",
+  "branch": "master",
+  "excludeFolders": [
+    "examples",
+    "packages/core/tests",
+    "packages/react/tests",
+    "packages/vue/tests",
+    "packages/solid/tests",
+    "packages/core/benchmarks",
+    "packages/template/dist"
+  ],
+  "rules": [
+    "Always call State/ReadonlyState lenses with () to read: user.name(), items.length(). Never read user.name without () (returns Function.prototype.name).",
+    "Write via function call or patch(): user.name('Bob'), count((c) => c + 1), or patch(user, { name: 'Bob' }). Never assign properties or .value.",
+    "To store a function inside State<(...args) => any>, wrap it in a thunk: fnState(() => myFn), because 1-arg function calls run as updater(prev).",
+    "defineStore from 'micro-reactive/store' returns a live singleton store proxy directly. Calling store() with 0 args returns its plain state snapshot.",
+    "In React (@micro-reactive/react), always subscribe during render with useValue(lens); pass deps to useMicroComputed/useMicroEffect when closing over props.",
+    "In Vue 3 (@micro-reactive/vue), bridge lenses via useMicroRef(lens). In SolidJS (@micro-reactive/solid), bridge lenses via fromMicro(lens) or useMicroSignal(lens).",
+    "Never use removed V2 APIs: signal(), memo(), useSignal(), useReactive(), Vue v-micro directive, or Solid vite-plugin-track-effect."
+  ]
+}

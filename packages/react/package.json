@@ -1,6 +1,6 @@
 {
   "name": "@micro-reactive/react",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "author": "shewulong",
   "license": "MIT",
   "description": "Official React 18/19 bindings for micro-reactive based on useSyncExternalStore",
