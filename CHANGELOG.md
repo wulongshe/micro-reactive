@@ -2,6 +2,19 @@
 
 All notable changes to `micro-reactive` and its official ecosystem packages are documented in this file.
 
+## [3.0.1] - 2026-12-29
+
+### Enhancements
+
+- **AI & Coding Agent Integration (`micro-reactive`, `micro-reactive-template`)**:
+  - Bundled `API.md`, `llms.txt`, and `llms-full.txt` inside the `micro-reactive` npm package alongside an expanded self-contained `README.md` so AI coding agents inspecting `node_modules/micro-reactive/` get complete V3 API context offline.
+  - Added framework-specific `AGENTS.md` guides into all 5 `micro-reactive-template` project scaffolds (`react`, `vue3`, `solidjs`, `native`, `pack`).
+  - Added official installable Agent Skill (`skills/micro-reactive/SKILL.md`, installable via `npx skills add wulongshe/micro-reactive`) and VitePress AI / LLM integration guide (`/ai`).
+- **TypeScript `.d.ts` JSDoc `@example` & Anti-Hallucination `@remarks`**:
+  - Enriched `.d.ts` declarations across `micro-reactive`, `micro-reactive/store`, `@micro-reactive/react`, `@micro-reactive/vue`, and `@micro-reactive/solid` with inline `@example` snippets and callable-lens `@remarks` (`lens()` read rule, function-state thunk wrapping, React `useValue` subscription rule).
+- **Documentation & Package Metadata**:
+  - Added bilingual English / Simplified Chinese READMEs (`README.md` & `README.zh-CN.md`), comparison matrix, `homepage` / `bugs` links, and expanded search keywords across all published packages.
+
 ## [3.0.0] - 2026-12-29
 
 ### Highlights

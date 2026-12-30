@@ -1,6 +1,6 @@
 {
   "name": "micro-reactive-template",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Bundled project and store templates with integrity-verified updater for micro-reactive-cli V3",
   "keywords": [
     "template",

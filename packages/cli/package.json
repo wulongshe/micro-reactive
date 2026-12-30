@@ -1,6 +1,6 @@
 {
   "name": "micro-reactive-cli",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Project scaffolding CLI for micro-reactive V3 (React, Vue 3, SolidJS, Native TS, and NPM Packages)",
   "keywords": [
     "cli",

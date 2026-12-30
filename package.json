@@ -2,7 +2,7 @@
   "name": "micro",
   "private": true,
   "packageManager": "pnpm@9.15.5",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Zero-dependency fine-grained reactive core, first-party React/Vue/Solid bindings, and CLI monorepo",
   "scripts": {
     "build": "pnpm --filter micro-reactive build && pnpm --filter \"@micro-reactive/*\" --filter micro-reactive-template build",
